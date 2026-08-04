@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bootstrap Predictor - Simulación Interactiva</title>
+    
+    <!-- Chart.js para gráficas profesionales -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <style>
+        /* ===== ESTILOS GLOBALES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            background: linear-gradient(135deg, #1a2a6c, #2d4373);
+            color: white;
+            padding: 30px 40px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .header h1 span {
+            color: #ffd700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* ===== LAYOUT PRINCIPAL ===== */
+        .grid-2col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 1024px) {
+            .grid-2col {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ===== TARJETAS ===== */
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1a2a6c;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 2px solid #eef2f7;
+            padding-bottom: 12px;
+        }
+
+        .card-title .icon {
+            font-size: 1.5rem;
+        }
+
+        /* ===== FORMULARIOS ===== */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            color: #2d3748;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .form-group .hint {
+            font-size: 0.8rem;
+            color: #718096;
+            margin-top: 3px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            background: #f7fafc;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #4a90e2;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.15);
+        }
+
+        .form-control.error {
+            border-color: #fc8181;
+            background: #fff5f5;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ===== BOTONES ===== */
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4a90e2, #357abd);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.35);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(72, 187, 120, 0.35);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #fc8181, #e53e3e);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(229, 62, 62, 0.35);
+        }
+
+        /* ===== TABLA DE DATOS ===== */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .data-table th {
+            background: #f7fafc;
+            padding: 10px 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #2d3748;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .data-table td {
+            padding: 8px 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .data-table tr:hover td {
+            background: #f7fafc;
+        }
+
+        .data-table .empty-msg {
+            text-align: center;
+            color: #a0aec0;
+            padding: 30px 0;
+        }
+
+        .table-container {
+            max-height: 250px;
+            overflow-y: auto;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* ===== RESULTADOS ===== */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .result-item {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .result-item:hover {
+            border-color: #4a90e2;
+        }
+
+        .result-item .label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #718096;
+            font-weight: 600;
+        }
+
+        .result-item .value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #1a2a6c;
+            margin-top: 4px;
+        }
+
+        .result-item .value.green {
+            color: #38a169;
+        }
+
+        .result-item .value.red {
+            color: #e53e3e;
+        }
+
+        .result-item .value.gold {
+            color: #d69e2e;
+        }
+
+        .result-item .value.purple {
+            color: #805ad5;
+        }
+
+        /* ===== INTERVALO DE CONFIANZA VISUAL ===== */
+        .confidence-bar {
+            position: relative;
+            height: 40px;
+            background: #edf2f7;
+            border-radius: 20px;
+            margin: 20px 0 10px;
+            overflow: hidden;
+        }
+
+        .confidence-bar .fill {
+            position: absolute;
+            height: 100%;
+            background: linear-gradient(90deg, #48bb78, #68d391);
+            border-radius: 20px;
+            transition: all 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            min-width: 40px;
+        }
+
+        .confidence-bar .point {
+            position: absolute;
+            top: -8px;
+            width: 4px;
+            height: 56px;
+            background: #e53e3e;
+            border-radius: 2px;
+            transition: all 0.5s;
+        }
+
+        .confidence-bar .point::after {
+            content: '▲';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #e53e3e;
+            font-size: 14px;
+        }
+
+        .confidence-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #4a5568;
+        }
+
+        /* ===== PROGRESS BAR ===== */
+        .progress-container {
+            margin: 15px 0;
+            display: none;
+        }
+
+        .progress-container.active {
+            display: block;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #edf2f7;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar .fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4a90e2, #48bb78);
+            border-radius: 4px;
+            transition: width 0.3s;
+            width: 0%;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #4a5568;
+            margin-top: 5px;
+        }
+
+        /* ===== GRÁFICA ===== */
+        .chart-container {
+            position: relative;
+            height: 280px;
+            margin-top: 10px;
+        }
+
+        /* ===== ESTADÍSTICAS ADICIONALES ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .stat-item {
+            padding: 10px;
+            background: #f7fafc;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-item .stat-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #718096;
+            font-weight: 600;
+        }
+
+        .stat-item .stat-value {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        /* ===== ESTADO DE VALIDACIÓN ===== */
+        .validation-msg {
+            padding: 10px 14px;
+            border-radius: 10px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .validation-msg.warning {
+            display: block;
+            background: #fffff0;
+            border: 2px solid #ecc94b;
+            color: #744210;
+        }
+
+        .validation-msg.danger {
+            display: block;
+            background: #fff5f5;
+            border: 2px solid #fc8181;
+            color: #742a2a;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .results-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .result-item .value {
+                font-size: 1.1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .results-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .result-item {
+                padding: 10px;
+            }
+
+            .result-item .value {
+                font-size: 1rem;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.4rem;
+            }
+        }
+
+        /* ===== SCROLLBAR PERSONALIZADA ===== */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #edf2f7;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #c3cfe2;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a0aec0;
+        }
+
+        /* ===== TOOLTIP ===== */
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .badge-blue {
+            background: #ebf8ff;
+            color: #2b6cb0;
+        }
+
+        .badge-green {
+            background: #f0fff4;
+            color: #276749;
+        }
+
+        .badge-red {
+            background: #fff5f5;
+            color: #9b2c2c;
+        }
+
+        .badge-gold {
+            background: #fffff0;
+            color: #975a16;
+        }
+
+        /* ===== BOTONES DE ACCIÓN RÁPIDA ===== */
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .quick-actions .btn {
+            flex: 1;
+            min-width: 100px;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            text-align: center;
+            color: #718096;
+            font-size: 0.85rem;
+            margin-top: 30px;
+            padding: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .footer a {
+            color: #4a90e2;
+            text-decoration: none;
+        }
+
+        /* ===== ANIMACIONES ===== */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .pulsing {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- ===== HEADER ===== -->
+        <div class="header">
+            <h1>📊 Bootstrap <span>Predictor</span></h1>
+            <p>
+                Simulación interactiva del método Bootstrap aplicado a predicción de ventas.
+                Ingresa tus datos históricos, configura la inversión y descubre la incertidumbre real de tus predicciones.
+            </p>
+        </div>
+
+        <!-- ===== GRID PRINCIPAL ===== -->
+        <div class="grid-2col">
+            <!-- ===== COLUMNA IZQUIERDA: CONFIGURACIÓN ===== -->
+            <div>
+                <!-- DATOS HISTÓRICOS -->
+                <div class="card">
+                    <div class="card-title">
+                        <span class="icon">📈</span>
+                        Datos Históricos
+                        <span style="margin-left:auto;font-size:0.7rem;font-weight:400;color:#718096;">
+                            <span class="badge badge-blue" id="rowCount">0 registros</span>
+                        </span>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Inversión en Publicidad (S/)</label>
+                            <input type="number" class="form-control" id="inputInversion" placeholder="Ej: 2500" step="100">
+                            <div class="hint">Monto invertido en publicidad cada mes</div>
+                        </div>
+                        <div class="form-group">
+                            <label>Ventas Generadas (S/)</label>
+                            <input type="number" class="form-control" id="inputVentas" placeholder="Ej: 15000" step="100">
+                            <div class="hint">Ventas generadas ese mes</div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+                        <button class="btn btn-success" id="btnAgregar" style="flex:1;min-width:120px;">
+                            ➕ Agregar Mes
+                        </button>
+                        <button class="btn btn-danger" id="btnLimpiar" style="flex:0.5;min-width:80px;">
+                            🗑️ Limpiar
+                        </button>
+                        <button class="btn btn-primary" id="btnEjemplo" style="flex:1;min-width:120px;">
+                            📋 Cargar Ejemplo
+                        </button>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table" id="dataTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Inversión (S/)</th>
+                                    <th>Ventas (S/)</th>
+                                    <th style="width:40px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody">
+                                <tr><td colspan="4" class="empty-msg">No hay datos aún. Agrega registros o carga el ejemplo.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="validationMsg" class="validation-msg"></div>
+                </div>
+
+                <!-- CONFIGURACIÓN DE SIMULACIÓN -->
+                <div class="card">
+                    <div class="card-title">
+                        <span class="icon">⚙️</span>
+                        Configuración de Simulación
+                    </div>
+
+                    <div class="form-group">
+                        <label>💰 Monto a invertir (S/)</label>
+                        <input type="number" class="form-control" id="inputInversionFutura" placeholder="Ej: 4000" value="4000" step="100">
+                        <div class="hint">¿Cuánto planeas invertir el próximo mes?</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>🔄 Número de simulaciones Bootstrap</label>
+                        <input type="number" class="form-control" id="inputSimulaciones" placeholder="Ej: 1000" value="1000" min="10" max="50000">
+                        <div class="hint">Recomendado: 1000 (balance entre precisión y velocidad)</div>
+                    </div>
+
+                    <div class="quick-actions">
+                        <button class="btn btn-primary" id="btnEjecutar">
+                            🚀 Ejecutar Bootstrap
+                        </button>
+                        <button class="btn btn-danger" id="btnResetear" style="flex:0.5;">
+                            🔄 Resetear
+                        </button>
+                    </div>
+
+                    <div class="progress-container" id="progressContainer">
+                        <div class="progress-bar">
+                            <div class="fill" id="progressFill"></div>
+                        </div>
+                        <div class="progress-text">
+                            <span id="progressLabel">Simulando...</span>
+                            <span id="progressPercent">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== COLUMNA DERECHA: RESULTADOS ===== -->
+            <div>
+                <div class="card">
+                    <div class="card-title">
+                        <span class="icon">📊</span>
+                        Resultados de la Predicción
+                        <span style="margin-left:auto;font-size:0.7rem;font-weight:400;color:#718096;" id="statusBadge">
+                            <span class="badge badge-blue">Esperando datos</span>
+                        </span>
+                    </div>
+
+                    <!-- Resultados numéricos -->
+                    <div class="results-grid" id="resultsGrid">
+                        <div class="result-item">
+                            <div class="label">🎯 Predicción Puntual</div>
+                            <div class="value gold" id="resultPuntual">S/ —</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="label">📈 Media Bootstrap</div>
+                            <div class="value purple" id="resultMedia">S/ —</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="label">⬇️ Límite Inferior (IC 95%)</div>
+                            <div class="value red" id="resultInf">S/ —</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="label">⬆️ Límite Superior (IC 95%)</div>
+                            <div class="value green" id="resultSup">S/ —</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="label">📏 Desviación Estándar</div>
+                            <div class="value" id="resultStd">S/ —</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="label">🎲 Amplitud del IC</div>
+                            <div class="value" id="resultAmplitud">S/ —</div>
+                        </div>
+                    </div>
+
+                    <!-- Barra de confianza visual -->
+                    <div style="margin-top:5px;">
+                        <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:#718096;margin-bottom:2px;">
+                            <span>IC 95%</span>
+                            <span id="icRangeLabel">S/ — — S/ —</span>
+                        </div>
+                        <div class="confidence-bar" id="confidenceBar">
+                            <div class="fill" id="confidenceFill" style="width:0%;left:0%;">—</div>
+                            <div class="point" id="confidencePoint" style="left:50%;"></div>
+                        </div>
+                        <div class="confidence-labels">
+                            <span id="confLabelInf">—</span>
+                            <span id="confLabelMedia">Media: —</span>
+                            <span id="confLabelSup">—</span>
+                        </div>
+                    </div>
+
+                    <!-- Estadísticas adicionales -->
+                    <div class="stats-grid" id="statsGrid">
+                        <div class="stat-item">
+                            <div class="stat-label">Simulaciones</div>
+                            <div class="stat-value" id="statSimulaciones">—</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Sesgo</div>
+                            <div class="stat-value" id="statSesgo">—</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Error Estándar</div>
+                            <div class="stat-value" id="statErrorEstandar">—</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">R² del Modelo</div>
+                            <div class="stat-value" id="statR2">—</div>
+                        </div>
+                    </div>
+
+                    <!-- Gráfica -->
+                    <div style="margin-top:15px;">
+                        <div style="font-size:0.85rem;font-weight:600;color:#2d3748;margin-bottom:8px;">
+                            📉 Distribución Bootstrap de Predicciones
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="chartCanvas"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Interpretación automática -->
+                    <div id="interpretacionContainer" style="display:none;margin-top:15px;padding:15px;background:#f0fff4;border-radius:12px;border-left:4px solid #48bb78;">
+                        <div style="font-weight:600;color:#276749;margin-bottom:6px;">💡 Interpretación automática</div>
+                        <div id="interpretacionTexto" style="font-size:0.9rem;color:#2d3748;line-height:1.6;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== FOOTER ===== -->
+        <div class="footer">
+            <p>
+                Método Bootstrap · Bradley Efron (1979) · Aplicación interactiva para demostración educativa
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // ================================================================
+        //  JAVASCRIPT PRINCIPAL
+        // ================================================================
+
+        // ----- ESTADO -----
+        const state = {
+            datos: [],           // { inversion, ventas }
+            predicciones: [],    // resultados de bootstrap
+            ejecutando: false,
+            chartInstance: null,
+        };
+
+        // ----- REFERENCIAS DOM -----
+        const $ = (id) => document.getElementById(id);
+        const inputInversion = $('inputInversion');
+        const inputVentas = $('inputVentas');
+        const btnAgregar = $('btnAgregar');
+        const btnLimpiar = $('btnLimpiar');
+        const btnEjemplo = $('btnEjemplo');
+        const tableBody = $('tableBody');
+        const rowCount = $('rowCount');
+        const validationMsg = $('validationMsg');
+        const inputInversionFutura = $('inputInversionFutura');
+        const inputSimulaciones = $('inputSimulaciones');
+        const btnEjecutar = $('btnEjecutar');
+        const btnResetear = $('btnResetear');
+        const progressContainer = $('progressContainer');
+        const progressFill = $('progressFill');
+        const progressLabel = $('progressLabel');
+        const progressPercent = $('progressPercent');
+        const statusBadge = $('statusBadge');
+
+        // Resultados
+        const resultPuntual = $('resultPuntual');
+        const resultMedia = $('resultMedia');
+        const resultInf = $('resultInf');
+        const resultSup = $('resultSup');
+        const resultStd = $('resultStd');
+        const resultAmplitud = $('resultAmplitud');
+        const confidenceFill = $('confidenceFill');
+        const confidencePoint = $('confidencePoint');
+        const confLabelInf = $('confLabelInf');
+        const confLabelMedia = $('confLabelMedia');
+        const confLabelSup = $('confLabelSup');
+        const icRangeLabel = $('icRangeLabel');
+        const statSimulaciones = $('statSimulaciones');
+        const statSesgo = $('statSesgo');
+        const statErrorEstandar = $('statErrorEstandar');
+        const statR2 = $('statR2');
+        const interpretacionContainer = $('interpretacionContainer');
+        const interpretacionTexto = $('interpretacionTexto');
+
+        // ----- FUNCIONES AUXILIARES -----
+        function formatearSoles(valor) {
+            return 'S/ ' + valor.toLocaleString('es-PE', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+        }
+
+        function formatearSolesDecimal(valor) {
+            return 'S/ ' + valor.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function formatearPorcentaje(valor) {
+            return valor.toFixed(1) + '%';
+        }
+
+        // ----- ACTUALIZAR TABLA -----
+        function renderTable() {
+            if (state.datos.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="4" class="empty-msg">No hay datos aún. Agrega registros o carga el ejemplo.</td></tr>`;
+                rowCount.textContent = '0 registros';
+                return;
+            }
+
+            let html = '';
+            state.datos.forEach((d, i) => {
+                html += `
+                    <tr>
+                        <td>${i + 1}</td>
+                        <td>S/ ${d.inversion.toLocaleString()}</td>
+                        <td>S/ ${d.ventas.toLocaleString()}</td>
+                        <td>
+                            <button onclick="eliminarFila(${i})" style="background:none;border:none;color:#fc8181;cursor:pointer;font-size:1.1rem;">✕</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            tableBody.innerHTML = html;
+            rowCount.textContent = `${state.datos.length} registros`;
+            validationMsg.className = 'validation-msg';
+            validationMsg.style.display = 'none';
+        }
+
+        // ----- ELIMINAR FILA -----
+        window.eliminarFila = function(index) {
+            state.datos.splice(index, 1);
+            renderTable();
+            limpiarResultados();
+        };
+
+        // ----- VALIDAR DATOS -----
+        function validarDatos() {
+            const inv = parseFloat(inputInversion.value);
+            const ven = parseFloat(inputVentas.value);
+
+            if (isNaN(inv) || inv <= 0) {
+                mostrarValidacion('warning', '⚠️ La inversión debe ser un número mayor a 0.');
+                return false;
+            }
+            if (isNaN(ven) || ven <= 0) {
+                mostrarValidacion('warning', '⚠️ Las ventas deben ser un número mayor a 0.');
+                return false;
+            }
+            if (inv > ven) {
+                mostrarValidacion('danger', '⚠️ La inversión no puede ser mayor que las ventas (a menos que tengas pérdidas). Verifica los datos.');
+                return false;
+            }
+            validationMsg.className = 'validation-msg';
+            validationMsg.style.display = 'none';
+            return true;
+        }
+
+        function mostrarValidacion(tipo, msg) {
+            validationMsg.className = `validation-msg ${tipo}`;
+            validationMsg.textContent = msg;
+            validationMsg.style.display = 'block';
+        }
+
+        // ----- AGREGAR DATO -----
+        function agregarDato() {
+            if (!validarDatos()) return;
+
+            const inv = parseFloat(inputInversion.value);
+            const ven = parseFloat(inputVentas.value);
+
+            state.datos.push({ inversion: inv, ventas: ven });
+            renderTable();
+            inputInversion.value = '';
+            inputVentas.value = '';
+            inputInversion.focus();
+            limpiarResultados();
+            actualizarEstado('listo');
+        }
+
+        // ----- CARGAR EJEMPLO -----
+        function cargarEjemplo() {
+            // Datos sintéticos realistas: 24 meses con tendencia
+            const ejemplo = [
+                { inversion: 1200, ventas: 8500 },
+                { inversion: 1500, ventas: 9200 },
+                { inversion: 1800, ventas: 10100 },
+                { inversion: 2000, ventas: 11200 },
+                { inversion: 2200, ventas: 11800 },
+                { inversion: 2500, ventas: 12900 },
+                { inversion: 2700, ventas: 13500 },
+                { inversion: 2800, ventas: 14200 },
+                { inversion: 3000, ventas: 15100 },
+                { inversion: 3100, ventas: 15800 },
+                { inversion: 3300, ventas: 16500 },
+                { inversion: 3500, ventas: 17200 },
+                { inversion: 3600, ventas: 18100 },
+                { inversion: 3800, ventas: 18800 },
+                { inversion: 3900, ventas: 19500 },
+                { inversion: 4000, ventas: 20100 },
+                { inversion: 4200, ventas: 20800 },
+                { inversion: 4300, ventas: 21500 },
+                { inversion: 4500, ventas: 22200 },
+                { inversion: 4600, ventas: 22900 },
+                { inversion: 4800, ventas: 23600 },
+                { inversion: 4900, ventas: 24300 },
+                { inversion: 3000, ventas: 15200 },
+                { inversion: 3500, ventas: 17800 }
+            ];
+
+            state.datos = ejemplo;
+            renderTable();
+            limpiarResultados();
+            actualizarEstado('listo');
+            inputInversionFutura.value = 4000;
+            validationMsg.className = 'validation-msg';
+            validationMsg.style.display = 'none';
+        }
+
+        // ----- LIMPIAR -----
+        function limpiarTodo() {
+            if (state.datos.length === 0) return;
+            if (!confirm('¿Estás seguro de eliminar todos los datos?')) return;
+            state.datos = [];
+            renderTable();
+            limpiarResultados();
+            actualizarEstado('esperando');
+        }
+
+        // ----- LIMPIAR RESULTADOS -----
+        function limpiarResultados() {
+            state.predicciones = [];
+            if (state.chartInstance) {
+                state.chartInstance.destroy();
+                state.chartInstance = null;
+            }
+            const valores = ['S/ —', 'S/ —', 'S/ —', 'S/ —', 'S/ —', 'S/ —'];
+            [resultPuntual, resultMedia, resultInf, resultSup, resultStd, resultAmplitud].forEach(el => el.textContent = 'S/ —');
+            confidenceFill.style.width = '0%';
+            confidenceFill.textContent = '—';
+            confidencePoint.style.left = '50%';
+            confLabelInf.textContent = '—';
+            confLabelMedia.textContent = 'Media: —';
+            confLabelSup.textContent = '—';
+            icRangeLabel.textContent = 'S/ — — S/ —';
+            statSimulaciones.textContent = '—';
+            statSesgo.textContent = '—';
+            statErrorEstandar.textContent = '—';
+            statR2.textContent = '—';
+            interpretacionContainer.style.display = 'none';
+            actualizarEstado('esperando');
+        }
+
+        // ----- ACTUALIZAR ESTADO -----
+        function actualizarEstado(estado) {
+            const badges = {
+                'esperando': '<span class="badge badge-blue">Esperando datos</span>',
+                'listo': `<span class="badge badge-green">✅ ${state.datos.length} registros</span>`,
+                'ejecutando': '<span class="badge badge-gold" style="animation:pulse 1.5s ease-in-out infinite;">⏳ Simulando...</span>',
+                'completado': `<span class="badge badge-green">✅ Completado (${state.predicciones.length} sims)</span>`
+            };
+            statusBadge.innerHTML = badges[estado] || badges.esperando;
+        }
+
+        // ----- CORAZÓN DEL BOOTSTRAP -----
+        function ejecutarBootstrap() {
+            if (state.ejecutando) return;
+            if (state.datos.length < 5) {
+                mostrarValidacion('danger', '⚠️ Se necesitan al menos 5 registros históricos para una simulación confiable.');
+                return;
+            }
+
+            const inversionFutura = parseFloat(inputInversionFutura.value);
+            if (isNaN(inversionFutura) || inversionFutura <= 0) {
+                mostrarValidacion('danger', '⚠️ Ingresa un monto de inversión válido.');
+                return;
+            }
+
+            let B = parseInt(inputSimulaciones.value);
+            if (isNaN(B) || B < 10) {
+                mostrarValidacion('warning', '⚠️ Mínimo 10 simulaciones. Usaremos 100.');
+                B = 100;
+            }
+            if (B > 50000) {
+                if (!confirm('⚠️ Más de 50,000 simulaciones puede ser lento. ¿Continuar?')) return;
+            }
+
+            // Preparar datos
+            const X = state.datos.map(d => d.inversion);
+            const y = state.datos.map(d => d.ventas);
+            const n = X.length;
+
+            // Verificar si la inversión está dentro del rango histórico
+            const minInv = Math.min(...X);
+            const maxInv = Math.max(...X);
+            if (inversionFutura < minInv || inversionFutura > maxInv) {
+                const msg = inversionFutura < minInv ? 
+                    `⚠️ El monto S/ ${inversionFutura} está por DEBAJO del mínimo histórico (S/ ${minInv}). Extrapolación.` :
+                    `⚠️ El monto S/ ${inversionFutura} está por ENCIMA del máximo histórico (S/ ${maxInv}). Extrapolación.`;
+                mostrarValidacion('warning', msg + ' Los resultados pueden ser menos confiables.');
+            } else {
+                validationMsg.className = 'validation-msg';
+                validationMsg.style.display = 'none';
+            }
+
+            // Mostrar progreso
+            progressContainer.classList.add('active');
+            progressFill.style.width = '0%';
+            progressPercent.textContent = '0%';
+            progressLabel.textContent = 'Iniciando simulación...';
+            actualizarEstado('ejecutando');
+            btnEjecutar.disabled = true;
+
+            // Ejecutar en setTimeout para no bloquear UI
+            setTimeout(() => {
+                try {
+                    const predicciones = [];
+                    const chunkSize = Math.max(1, Math.floor(B / 20));
+
+                    for (let i = 0; i < B; i++) {
+                        // Muestreo Bootstrap con reemplazo
+                        const indices = [];
+                        for (let j = 0; j < n; j++) {
+                            indices.push(Math.floor(Math.random() * n));
+                        }
+
+                        // Calcular medias
+                        let sumX = 0, sumY = 0;
+                        for (let idx of indices) {
+                            sumX += X[idx];
+                            sumY += y[idx];
+                        }
+                        const meanX = sumX / n;
+                        const meanY = sumY / n;
+
+                        // Calcular pendiente (b1) e intercepto (b0)
+                        let num = 0, den = 0;
+                        for (let idx of indices) {
+                            const dx = X[idx] - meanX;
+                            const dy = y[idx] - meanY;
+                            num += dx * dy;
+                            den += dx * dx;
+                        }
+                        const b1 = den !== 0 ? num / den : 0;
+                        const b0 = meanY - b1 * meanX;
+
+                        // Predicción
+                        const prediccion = b0 + b1 * inversionFutura;
+                        predicciones.push(prediccion);
+
+                        // Actualizar progreso
+                        if ((i + 1) % chunkSize === 0 || i === B - 1) {
+                            const pct = Math.min(100, Math.round((i + 1) / B * 100));
+                            progressFill.style.width = pct + '%';
+                            progressPercent.textContent = pct + '%';
+                            progressLabel.textContent = `Simulación ${i + 1} de ${B}`;
+                        }
+                    }
+
+                    // Guardar resultados
+                    state.predicciones = predicciones;
+                    mostrarResultados(inversionFutura, B, X, y);
+
+                } catch (error) {
+                    console.error(error);
+                    mostrarValidacion('danger', '❌ Error durante la simulación: ' + error.message);
+                } finally {
+                    progressContainer.classList.remove('active');
+                    btnEjecutar.disabled = false;
+                    actualizarEstado('completado');
+                }
+            }, 50);
+        }
+
+        // ----- MOSTRAR RESULTADOS -----
+        function mostrarResultados(inversionFutura, B, X, y) {
+            const pred = state.predicciones;
+            if (pred.length === 0) return;
+
+            // Estadísticas
+            const sorted = [...pred].sort((a, b) => a - b);
+            const media = pred.reduce((a, b) => a + b, 0) / pred.length;
+            const mediana = sorted[Math.floor(sorted.length / 2)];
+            const icInf = sorted[Math.floor(sorted.length * 0.025)];
+            const icSup = sorted[Math.floor(sorted.length * 0.975)];
+            const std = Math.sqrt(pred.reduce((a, b) => a + (b - media) ** 2, 0) / (pred.length - 1));
+            const amplitud = icSup - icInf;
+            const errorEstandar = std / Math.sqrt(pred.length);
+            const sesgo = media - (pred.reduce((a, b) => a + b, 0) / pred.length);
+
+            // Modelo original (para R² y predicción puntual)
+            const n = X.length;
+            let sumX = 0, sumY = 0;
+            for (let i = 0; i < n; i++) {
+                sumX += X[i];
+                sumY += y[i];
+            }
+            const meanX = sumX / n;
+            const meanY = sumY / n;
+            let num = 0, den = 0;
+            for (let i = 0; i < n; i++) {
+                const dx = X[i] - meanX;
+                const dy = y[i] - meanY;
+                num += dx * dy;
+                den += dx * dx;
+            }
+            const b1 = den !== 0 ? num / den : 0;
+            const b0 = meanY - b1 * meanX;
+            const predPuntual = b0 + b1 * inversionFutura;
+
+            // R²
+            let ssTot = 0, ssRes = 0;
+            for (let i = 0; i < n; i++) {
+                ssTot += (y[i] - meanY) ** 2;
+                const yPred = b0 + b1 * X[i];
+                ssRes += (y[i] - yPred) ** 2;
+            }
+            const r2 = ssTot !== 0 ? 1 - ssRes / ssTot : 0;
+
+            // Mostrar resultados
+            resultPuntual.textContent = formatearSoles(predPuntual);
+            resultMedia.textContent = formatearSoles(media);
+            resultInf.textContent = formatearSoles(icInf);
+            resultSup.textContent = formatearSoles(icSup);
+            resultStd.textContent = formatearSoles(std);
+            resultAmplitud.textContent = formatearSoles(amplitud);
+
+            // Barra de confianza
+            const minVal = Math.min(...pred);
+            const maxVal = Math.max(...pred);
+            const rango = maxVal - minVal || 1;
+
+            const infPct = ((icInf - minVal) / rango) * 100;
+            const supPct = ((icSup - minVal) / rango) * 100;
+            const width = supPct - infPct;
+            const mediaPct = ((media - minVal) / rango) * 100;
+
+            confidenceFill.style.width = Math.max(2, width) + '%';
+            confidenceFill.style.left = Math.max(0, infPct) + '%';
+            confidenceFill.textContent = amplitud < 1000 ? '±' + formatearSoles(amplitud) : '';
+            confidencePoint.style.left = Math.max(2, Math.min(98, mediaPct)) + '%';
+
+            confLabelInf.textContent = formatearSoles(icInf);
+            confLabelMedia.textContent = 'Media: ' + formatearSoles(media);
+            confLabelSup.textContent = formatearSoles(icSup);
+            icRangeLabel.textContent = `${formatearSoles(icInf)} — ${formatearSoles(icSup)}`;
+
+            // Estadísticas adicionales
+            statSimulaciones.textContent = B.toLocaleString();
+            const sesgoPct = Math.abs(sesgo / predPuntual * 100);
+            let sesgoText = formatearSolesDecimal(sesgo);
+            if (sesgoPct < 1) sesgoText += ' ✅ (despreciable)';
+            else if (sesgoPct < 5) sesgoText += ' ⚠️ (aceptable)';
+            else sesgoText += ' ❌ (significativo)';
+            statSesgo.textContent = sesgoText;
+            statErrorEstandar.textContent = formatearSoles(errorEstandar);
+            statR2.textContent = (r2 * 100).toFixed(1) + '%';
+
+            // Interpretación automática
+            generarInterpretacion(icInf, icSup, media, predPuntual, amplitud, r2, inversionFutura, B);
+
+            // Gráfica
+            dibujarGrafica(pred, icInf, icSup, media, predPuntual, inversionFutura, B);
+
+            actualizarEstado('completado');
+        }
+
+        // ----- GENERAR INTERPRETACIÓN -----
+        function generarInterpretacion(icInf, icSup, media, predPuntual, amplitud, r2, inversion, B) {
+            interpretacionContainer.style.display = 'block';
+            const margen = (amplitud / media) * 100;
+            const roiMin = icInf / inversion;
+
+            let texto = `
+                <strong>📊 Análisis de la inversión de ${formatearSoles(inversion)} en publicidad:</strong><br><br>
+                • Con un <strong>95% de confianza</strong>, las ventas estarán entre <strong>${formatearSoles(icInf)}</strong> y <strong>${formatearSoles(icSup)}</strong>.<br>
+                • La predicción más probable es <strong>${formatearSoles(media)}</strong> (media Bootstrap).<br>
+                • El margen de incertidumbre es de <strong>±${margen.toFixed(1)}%</strong> (amplitud: ${formatearSoles(amplitud)}).<br>
+                • El modelo explica el <strong>${(r2 * 100).toFixed(1)}%</strong> de la variabilidad en las ventas (R²).<br>
+                • El ROI mínimo estimado es del <strong>${(roiMin * 100 - 100).toFixed(0)}%</strong> (peor escenario).<br><br>
+            `;
+
+            if (r2 > 0.8) {
+                texto += `✅ El modelo tiene <strong>excelente poder predictivo</strong> (R² > 80%). La decisión de inversión es confiable.`;
+            } else if (r2 > 0.6) {
+                texto += `⚠️ El modelo tiene <strong>poder predictivo aceptable</strong> (R² entre 60-80%). Considera mejorar los datos.`;
+            } else {
+                texto += `❌ El modelo tiene <strong>bajo poder predictivo</strong> (R² < 60%). Los resultados deben tomarse con precaución.`;
+            }
+
+            if (B < 100) {
+                texto += `<br>⚠️ Con solo ${B} simulaciones, el intervalo de confianza puede ser inestable. Recomendamos al menos 1000.`;
+            } else if (B >= 1000) {
+                texto += `<br>✅ Con ${B} simulaciones, el intervalo de confianza es muy estable.`;
+            }
+
+            interpretacionTexto.innerHTML = texto;
+        }
+
+        // ----- DIBUJAR GRÁFICA -----
+        function dibujarGrafica(pred, icInf, icSup, media, predPuntual, inversion, B) {
+            const ctx = document.getElementById('chartCanvas').getContext('2d');
+
+            if (state.chartInstance) {
+                state.chartInstance.destroy();
+            }
+
+            // Crear histograma con bins
+            const numBins = Math.min(40, Math.max(10, Math.floor(Math.sqrt(pred.length))));
+            const minVal = Math.min(...pred);
+            const maxVal = Math.max(...pred);
+            const binWidth = (maxVal - minVal) / numBins;
+
+            const bins = Array(numBins).fill(0);
+            const binLabels = [];
+
+            for (let i = 0; i < numBins; i++) {
+                const low = minVal + i * binWidth;
+                const high = low + binWidth;
+                binLabels.push(Math.round((low + high) / 2));
+                for (let val of pred) {
+                    if (val >= low && val < high) bins[i]++;
+                }
+            }
+
+            // Datos para la gráfica
+            const chartData = {
+                labels: binLabels.map(v => formatearSoles(v).replace('S/ ', '')),
+                datasets: [{
+                    label: 'Frecuencia de simulaciones',
+                    data: bins,
+                    backgroundColor: 'rgba(74, 144, 226, 0.7)',
+                    borderColor: 'rgba(74, 144, 226, 1)',
+                    borderWidth: 1,
+                    borderRadius: 4,
+                }]
+            };
+
+            // Líneas verticales para IC y media
+            const annotations = {
+                type: 'line',
+                label: {
+                    display: true,
+                    content: 'IC 95%',
+                    position: 'start',
+                    font: { weight: 'bold' }
+                }
+            };
+
+            state.chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: chartData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `Frecuencia: ${context.raw} simulaciones`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Ventas Proyectadas (S/)',
+                                font: { weight: 'bold' }
+                            },
+                            grid: { display: false },
+                            ticks: {
+                                maxTicksLimit: 15,
+                                callback: function(value) {
+                                    return 'S/ ' + value.toLocaleString();
+                                }
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Frecuencia (simulaciones)',
+                                font: { weight: 'bold' }
+                            },
+                            grid: { alpha: 0.3 },
+                            beginAtZero: true
+                        }
+                    }
+                },
+                plugins: [{
+                    id: 'verticalLines',
+                    afterDraw: function(chart) {
+                        const ctx2 = chart.ctx;
+                        const xScale = chart.scales.x;
+                        const yScale = chart.scales.y;
+
+                        // Función para dibujar línea vertical
+                        function drawLine(value, color, label, dash = []) {
+                            const x = xScale.getPixelForValue(value);
+                            if (isNaN(x)) return;
+                            ctx2.save();
+                            ctx2.beginPath();
+                            ctx2.setLineDash(dash);
+                            ctx2.strokeStyle = color;
+                            ctx2.lineWidth = 2.5;
+                            ctx2.moveTo(x, yScale.top);
+                            ctx2.lineTo(x, yScale.bottom);
+                            ctx2.stroke();
+                            ctx2.restore();
+
+                            // Etiqueta
+                            ctx2.save();
+                            ctx2.fillStyle = color;
+                            ctx2.font = 'bold 10px sans-serif';
+                            ctx2.textAlign = 'center';
+                            ctx2.fillText(label, x, yScale.top - 6);
+                            ctx2.restore();
+                        }
+
+                        drawLine(predPuntual, '#e53e3e', 'Puntual', []);
+                        drawLine(icInf, '#48bb78', 'IC 95%', [6, 4]);
+                        drawLine(icSup, '#48bb78', '', [6, 4]);
+                        drawLine(media, '#805ad5', 'Media', [3, 3]);
+                    }
+                }]
+            });
+        }
+
+        // ================================================================
+        //  EVENTOS
+        // ================================================================
+
+        btnAgregar.addEventListener('click', agregarDato);
+
+        inputInversion.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') inputVentas.focus();
+        });
+
+        inputVentas.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') agregarDato();
+        });
+
+        btnEjemplo.addEventListener('click', cargarEjemplo);
+
+        btnLimpiar.addEventListener('click', limpiarTodo);
+
+        btnEjecutar.addEventListener('click', ejecutarBootstrap);
+
+        btnResetear.addEventListener('click', () => {
+            limpiarResultados();
+            state.datos = [];
+            renderTable();
+            actualizarEstado('esperando');
+            validationMsg.className = 'validation-msg';
+            validationMsg.style.display = 'none';
+        });
+
+        // Validación en tiempo real del monto de inversión
+        inputInversionFutura.addEventListener('input', () => {
+            const val = parseFloat(inputInversionFutura.value);
+            if (state.datos.length > 0 && !isNaN(val) && val > 0) {
+                const X = state.datos.map(d => d.inversion);
+                const minInv = Math.min(...X);
+                const maxInv = Math.max(...X);
+                if (val < minInv || val > maxInv) {
+                    // Mostrar advertencia sutil (no bloqueante)
+                }
+            }
+        });
+
+        // ================================================================
+        //  INICIALIZACIÓN
+        // ================================================================
+
+        // Cargar ejemplo por defecto
+        cargarEjemplo();
+
+        console.log('🚀 Bootstrap Predictor cargado correctamente');
+        console.log(`📊 ${state.datos.length} registros de ejemplo cargados`);
+        console.log('💡 Ingresa tus propios datos o ajusta la configuración para simular');
+    </script>
+
+</body>
+</html>
